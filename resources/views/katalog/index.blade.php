@@ -27,9 +27,16 @@
 
 <div class="row g-4">
     @forelse($alats as $alat)
+        @php
+            $gambarUrl = $alat->gambar
+                ? (\Illuminate\Support\Str::startsWith($alat->gambar, ['http://', 'https://'])
+                    ? $alat->gambar
+                    : asset('storage/' . $alat->gambar))
+                : 'https://placehold.co/600x400?text=Alat+Camping';
+        @endphp
         <div class="col-md-4">
             <div class="card h-100 shadow-sm">
-                <img src="{{ $alat->gambar ? asset('storage/' . $alat->gambar) : 'https://placehold.co/600x400?text=Alat+Camping' }}"
+                <img src="{{ $gambarUrl }}"
                      class="card-img-top" alt="{{ $alat->nama_alat }}" style="height: 200px; object-fit: cover;">
                 <div class="card-body d-flex flex-column">
                     <span class="badge bg-success-subtle text-success mb-2 align-self-start">{{ $alat->kategori }}</span>
