@@ -2,7 +2,7 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AlatCamping;
+use App\Models\Alat;
 use App\Models\Transaksi;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -13,7 +13,7 @@ class TransaksiController extends Controller
 {
     // --- BAGIAN PENYEWA (USER) ---
 
-    public function store(Request $request, AlatCamping $alat)
+    public function store(Request $request, Alat $alat)
     {
         $request->validate([
             'tanggal_sewa'    => 'required|date|after_or_equal:today',
@@ -46,7 +46,7 @@ class TransaksiController extends Controller
 
     public function riwayat()
     {
-        $transaksis = Transaksi::with('alatCamping')
+        $transaksis = Transaksi::with('alat')
             ->where('user_id', Auth::id())
             ->latest()
             ->get();
@@ -76,7 +76,7 @@ class TransaksiController extends Controller
 
     public function adminIndex()
     {
-        $transaksis = Transaksi::with(['user', 'alatCamping'])->latest()->get();
+        $transaksis = Transaksi::with(['user', 'alat'])->latest()->get();
         return view('admin.transaksi.index', compact('transaksis'));
     }
 
@@ -93,7 +93,7 @@ class TransaksiController extends Controller
 
             // Kembalikan stok jika transaksi dibatalkan atau alat sudah dikembalikan (Selesai)
             if (in_array($statusBaru, ['Selesai', 'Dibatalkan']) && !in_array($statusLama, ['Selesai', 'Dibatalkan'])) {
-                $transaksi->alatCamping->increment('stok', $transaksi->jumlah);
+                $transaksi->alat->increment('stok', $transaksi->jumlah);
             }
 
             $transaksi->update([
@@ -108,7 +108,7 @@ class TransaksiController extends Controller
     public function nota(Transaksi $transaksi)
     {
         abort_if($transaksi->user_id !== Auth::id() && Auth::user()->role !== 'admin', 403);
-        $transaksi->load(['user', 'alatCamping']);
+        $transaksi->load(['user', 'alat']);
 
         return view('transaksi.nota', compact('transaksi'));
     }

@@ -16,8 +16,8 @@ class Transaksi extends Model
         return $this->belongsTo(User::class);
     }
 
-    public function alatCamping()
+    public function alat()
     {
-        return $this->belongsTo(AlatCamping::class);
+        return $this->belongsTo(Alat::class, 'alat_camping_id');
     }
 }
