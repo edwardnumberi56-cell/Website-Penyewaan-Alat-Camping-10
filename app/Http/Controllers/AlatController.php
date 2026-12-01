@@ -23,12 +23,15 @@ class AlatController extends Controller
     public function store(Request $request)
     {
         $data = $request->validate([
-            'nama' => 'required|string|max:255',
-            'foto' => 'nullable|image|max:4096',
+            'nama_alat' => 'required|string|max:255',
+            'kategori' => 'nullable|string|max:255',
+            'harga_per_hari' => 'nullable|numeric|min:0',
+            'stok' => 'nullable|integer|min:0',
+            'gambar' => 'nullable|image|max:4096',
         ]);
 
-        if ($request->hasFile('foto')) {
-            $data['foto'] = $this->uploadKeSupabase($request->file('foto'));
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->uploadKeSupabase($request->file('gambar'));
         }
 
         Alat::create($data);
@@ -44,17 +47,27 @@ class AlatController extends Controller
     public function update(Request $request, Alat $alat)
     {
         $data = $request->validate([
-            'nama' => 'required|string|max:255',
-            'foto' => 'nullable|image|max:4096',
+            'nama_alat' => 'required|string|max:255',
+            'kategori' => 'nullable|string|max:255',
+            'harga_per_hari' => 'nullable|numeric|min:0',
+            'stok' => 'nullable|integer|min:0',
+            'gambar' => 'nullable|image|max:4096',
         ]);
 
-        if ($request->hasFile('foto')) {
-            $data['foto'] = $this->uploadKeSupabase($request->file('foto'));
+        if ($request->hasFile('gambar')) {
+            $data['gambar'] = $this->uploadKeSupabase($request->file('gambar'));
         }
 
         $alat->update($data);
 
         return redirect()->route('admin.alat.index')->with('success', 'Data alat berhasil diperbarui.');
+    }
+
+    public function destroy(Alat $alat)
+    {
+        $alat->delete();
+
+        return redirect()->route('admin.alat.index')->with('success', 'Data alat berhasil dihapus.');
     }
 
     private function uploadKeSupabase($file): string
