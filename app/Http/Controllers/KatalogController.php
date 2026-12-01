@@ -2,14 +2,14 @@
 
 namespace App\Http\Controllers;
 
-use App\Models\AlatCamping;
+use App\Models\Alat;
 use Illuminate\Http\Request;
 
 class KatalogController extends Controller
 {
     public function index(Request $request)
     {
-        $query = AlatCamping::query();
+        $query = Alat::query();
 
         if ($request->filled('kategori')) {
             $query->where('kategori', $request->kategori);
@@ -23,7 +23,7 @@ class KatalogController extends Controller
         return view('katalog.index', compact('alats'));
     }
 
-    public function show(AlatCamping $alat)
+    public function show(Alat $alat)
     {
         return view('katalog.show', compact('alat'));
     }

@@ -8,7 +8,14 @@
 <div class="row g-4">
     <div class="col-md-6">
         <div class="card shadow-sm">
-            <img src="{{ $alat->gambar ? asset('storage/' . $alat->gambar) : 'https://placehold.co/600x400?text=Alat+Camping' }}"
+            @php
+                $gambarUrl = $alat->gambar
+                    ? (\Illuminate\Support\Str::startsWith($alat->gambar, ['http://', 'https://'])
+                        ? $alat->gambar
+                        : asset('storage/' . $alat->gambar))
+                    : 'https://placehold.co/600x400?text=Alat+Camping';
+            @endphp
+            <img src="{{ $gambarUrl }}"
                  class="card-img-top" alt="{{ $alat->nama_alat }}" style="max-height: 380px; object-fit: cover;">
             <div class="card-body">
                 <span class="badge bg-success-subtle text-success mb-2">{{ $alat->kategori }}</span>
