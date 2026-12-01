@@ -3,7 +3,7 @@
 namespace App\Http\Controllers\Admin;
 
 use App\Http\Controllers\Controller;
-use App\Models\AlatCamping;
+use App\Models\Alat;
 use App\Models\Transaksi;
 use App\Models\User;
 
@@ -11,8 +11,8 @@ class DashboardController extends Controller
 {
     public function index()
     {
-        $totalAlat          = AlatCamping::count();
-        $totalStok          = AlatCamping::sum('stok');
+        $totalAlat          = Alat::count();
+        $totalStok          = Alat::sum('stok');
         $totalPenyewa       = User::where('role', 'user')->count();
         $perluVerifikasi    = Transaksi::where('status', 'Menunggu Verifikasi')->count();
         $sedangDisewa       = Transaksi::where('status', 'Sedang Disewa')->count();
@@ -20,7 +20,7 @@ class DashboardController extends Controller
                                 ->selectRaw('SUM(total_harga + denda) as total')
                                 ->value('total') ?? 0;
 
-        $transaksiTerbaru   = Transaksi::with(['user', 'alatCamping'])
+        $transaksiTerbaru   = Transaksi::with(['user', 'alat'])
                                 ->latest()
                                 ->take(5)
                                 ->get();
