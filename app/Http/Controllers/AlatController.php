@@ -1,0 +1,82 @@
+<?php
+
+namespace App\Http\Controllers;
+
+use App\Models\Alat;
+use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Http;
+use Illuminate\Support\Str;
+
+class AlatController extends Controller
+{
+    public function index()
+    {
+        $alats = Alat::latest()->get();
+        return view('admin.alat.index', compact('alats'));
+    }
+
+    public function create()
+    {
+        return view('admin.alat.create');
+    }
+
+    public function store(Request $request)
+    {
+        $data = $request->validate([
+            'nama' => 'required|string|max:255',
+            'foto' => 'nullable|image|max:4096',
+        ]);
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $this->uploadKeSupabase($request->file('foto'));
+        }
+
+        Alat::create($data);
+
+        return redirect()->route('admin.alat.index')->with('success', 'Data alat berhasil disimpan.');
+    }
+
+    public function edit(Alat $alat)
+    {
+        return view('admin.alat.edit', compact('alat'));
+    }
+
+    public function update(Request $request, Alat $alat)
+    {
+        $data = $request->validate([
+            'nama' => 'required|string|max:255',
+            'foto' => 'nullable|image|max:4096',
+        ]);
+
+        if ($request->hasFile('foto')) {
+            $data['foto'] = $this->uploadKeSupabase($request->file('foto'));
+        }
+
+        $alat->update($data);
+
+        return redirect()->route('admin.alat.index')->with('success', 'Data alat berhasil diperbarui.');
+    }
+
+    private function uploadKeSupabase($file): string
+    {
+        $supabaseUrl = rtrim((string) env('SUPABASE_URL'), '/');
+        $supabaseKey = (string) env('SUPABASE_KEY');
+        $bucket = (string) env('SUPABASE_BUCKET', 'alat-camping');
+
+        $path = 'alat/' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $mimeType = $file->getMimeType() ?: 'application/octet-stream';
+
+        $response = Http::withHeaders([
+            'apikey' => $supabaseKey,
+            'Authorization' => 'Bearer ' . $supabaseKey,
+            'Content-Type' => $mimeType,
+        ])->withBody(file_get_contents($file->getRealPath()), $mimeType)
+          ->put("{$supabaseUrl}/storage/v1/object/{$bucket}/{$path}");
+
+        if (! $response->successful()) {
+            throw new \RuntimeException('Gagal upload ke Supabase Storage: ' . $response->body());
+        }
+
+        return "{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$path}";
+    }
+}

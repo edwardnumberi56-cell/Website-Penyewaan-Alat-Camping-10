@@ -27,7 +27,14 @@
                     <tr>
                         <td>{{ $i + 1 }}</td>
                         <td>
-                            <img src="{{ $alat->gambar ? asset('storage/' . $alat->gambar) : 'https://placehold.co/120x80?text=Alat' }}"
+                            @php
+                                $gambarUrl = $alat->gambar
+                                    ? (\Illuminate\Support\Str::startsWith($alat->gambar, ['http://', 'https://'])
+                                        ? $alat->gambar
+                                        : asset('storage/' . $alat->gambar))
+                                    : 'https://placehold.co/120x80?text=Alat';
+                            @endphp
+                            <img src="{{ $gambarUrl }}"
                                  alt="{{ $alat->nama_alat }}" class="img-thumbnail" style="width: 75px; height: 55px; object-fit: cover;">
                         </td>
                         <td class="fw-semibold">{{ $alat->nama_alat }}</td>

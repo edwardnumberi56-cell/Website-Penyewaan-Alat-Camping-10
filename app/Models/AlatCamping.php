@@ -4,14 +4,15 @@ namespace App\Models;
 
 use Illuminate\Database\Eloquent\Model;
 
-class AlatCamping extends Model
+class Alat extends Model
 {
-    protected $fillable = [
-        'nama_alat', 'kategori', 'deskripsi', 'harga_per_hari', 'stok', 'gambar'
-    ];
+    protected $table = 'alats';
 
-    public function transaksis()
-    {
-        return $this->hasMany(Transaksi::class);
-    }
+    protected $fillable = [
+        'nama_alat',
+        'kategori',
+        'harga_per_hari',
+        'stok',
+        'gambar',
+    ];
 }
