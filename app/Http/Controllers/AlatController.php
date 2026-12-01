@@ -72,11 +72,12 @@ class AlatController extends Controller
 
     private function uploadKeSupabase($file): string
     {
-        $supabaseUrl = rtrim((string) env('SUPABASE_URL'), '/');
-        $supabaseKey = (string) env('SUPABASE_KEY');
-        $bucket = (string) env('SUPABASE_BUCKET', 'alat-camping');
+        $supabaseUrl = rtrim((string) (config('services.supabase.url') ?: env('SUPABASE_URL')), '/');
+        $supabaseKey = (string) (config('services.supabase.key') ?: env('SUPABASE_KEY'));
+        $bucket = (string) (config('services.supabase.bucket') ?: env('SUPABASE_BUCKET', 'alat'));
 
-        $path = 'alat/' . Str::uuid() . '.' . $file->getClientOriginalExtension();
+        $ext = $file->getClientOriginalExtension() ?: ($file->extension() ?: 'bin');
+        $path = 'alat/' . Str::uuid() . '.' . $ext;
         $mimeType = $file->getMimeType() ?: 'application/octet-stream';
 
         $response = Http::withHeaders([
