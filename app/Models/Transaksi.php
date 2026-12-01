@@ -17,7 +17,7 @@ class Transaksi extends Model
     }
 
     public function alat()
-    {
+    {   
         return $this->belongsTo(Alat::class, 'alat_camping_id');
     }
 }
