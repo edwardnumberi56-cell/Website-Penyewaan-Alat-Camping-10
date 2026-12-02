@@ -29,13 +29,18 @@
                             <div class="fw-semibold">{{ $trx->user->name ?? '-' }}</div>
                             <div class="small text-muted">{{ $trx->user->no_hp ?? '' }}</div>
                         </td>
-                        <td>{{ $trx->alatCamping->nama_alat ?? '-' }}</td>
+                        <td>{{ $trx->alat->nama_alat ?? '-' }}</td>
                         <td class="small">{{ $trx->tanggal_sewa }} s/d {{ $trx->tanggal_kembali }}</td>
                         <td>{{ $trx->jumlah }}</td>
                         <td class="fw-bold text-success">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
                         <td>
                             @if($trx->bukti_bayar)
-                                <a href="{{ asset('storage/' . $trx->bukti_bayar) }}" target="_blank" class="btn btn-sm btn-outline-primary">Lihat Bukti</a>
+                                @php
+                                    $buktiUrl = \Illuminate\Support\Str::startsWith($trx->bukti_bayar, ['http://', 'https://'])
+                                        ? $trx->bukti_bayar
+                                        : asset('storage/' . ltrim($trx->bukti_bayar, '/'));
+                                @endphp
+                                <a href="{{ $buktiUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Lihat Bukti</a>
                             @else
                                 <span class="text-muted small">Belum upload</span>
                             @endif
