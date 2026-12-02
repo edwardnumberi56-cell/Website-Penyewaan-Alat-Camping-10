@@ -66,7 +66,7 @@
                 @forelse($transaksiTerbaru as $trx)
                     <tr>
                         <td>{{ $trx->user->name ?? '-' }}</td>
-                        <td>{{ $trx->alatCamping->nama_alat ?? '-' }} ({{ $trx->jumlah }}x)</td>
+                        <td>{{ $trx->alat->nama_alat ?? '-' }} ({{ $trx->jumlah }}x)</td>
                         <td class="small">{{ $trx->tanggal_sewa }} s/d {{ $trx->tanggal_kembali }}</td>
                         <td class="fw-semibold">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
                         <td><span class="badge bg-secondary">{{ $trx->status }}</span></td>
