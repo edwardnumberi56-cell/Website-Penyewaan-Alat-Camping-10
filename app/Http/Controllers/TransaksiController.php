@@ -8,6 +8,7 @@ use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Http;
 
 class TransaksiController extends Controller
 {
@@ -62,10 +63,31 @@ class TransaksiController extends Controller
             'bukti_bayar' => 'required|image|mimes:jpg,jpeg,png|max:2048',
         ]);
 
-        $path = $request->file('bukti_bayar')->store('bukti_bayar', 'public');
+        $file        = $request->file('bukti_bayar');
+        $fileName    = 'bukti_' . $transaksi->id . '_' . time() . '.' . $file->getClientOriginalExtension();
+        $bucket      = env('SUPABASE_BUCKET', 'bukti-bayar');
+        $supabaseUrl = rtrim((string) env('SUPABASE_URL'), '/');
+        $supabaseKey = (string) env('SUPABASE_KEY');
+
+        if ($supabaseUrl === '' || $supabaseKey === '') {
+            return back()->withErrors(['bukti_bayar' => 'Konfigurasi Supabase Storage belum lengkap.']);
+        }
+
+        $response = Http::withHeaders([
+            'Authorization' => 'Bearer ' . $supabaseKey,
+            'apikey'        => $supabaseKey,
+            'Content-Type'  => $file->getMimeType(),
+        ])->withBody(file_get_contents($file->getRealPath()), $file->getMimeType())
+          ->put("{$supabaseUrl}/storage/v1/object/{$bucket}/{$fileName}");
+
+        if ($response->failed()) {
+            return back()->withErrors(['bukti_bayar' => 'Gagal mengunggah bukti pembayaran ke storage.']);
+        }
+
+        $publicUrl = "{$supabaseUrl}/storage/v1/object/public/{$bucket}/{$fileName}";
 
         $transaksi->update([
-            'bukti_bayar' => $path,
+            'bukti_bayar' => $publicUrl,
             'status'      => 'Menunggu Verifikasi',
         ]);
 
