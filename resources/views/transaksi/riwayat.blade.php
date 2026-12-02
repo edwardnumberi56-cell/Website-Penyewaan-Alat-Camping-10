@@ -24,7 +24,7 @@
                 @forelse($transaksis as $i => $trx)
                     <tr>
                         <td>{{ $i + 1 }}</td>
-                        <td class="fw-semibold">{{ $trx->alatCamping->nama_alat ?? '-' }}</td>
+                        <td class="fw-semibold">{{ $trx->alat->nama_alat ?? '-' }}</td>
                         <td class="small">{{ $trx->tanggal_sewa }} s/d {{ $trx->tanggal_kembali }}</td>
                         <td>{{ $trx->jumlah }}</td>
                         <td class="fw-bold text-success">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
