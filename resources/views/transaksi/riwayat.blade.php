@@ -17,7 +17,7 @@
                     <th>Total Biaya</th>
                     <th>Denda</th>
                     <th>Status</th>
-                    <th>Bukti Bayar &amp; Nota</th>
+                    <th>Bukti Bayar & Nota</th>
                 </tr>
             </thead>
             <tbody>
@@ -34,12 +34,7 @@
                             <div class="d-flex flex-wrap gap-1 mb-1">
                                 <a href="{{ route('transaksi.nota', $trx) }}" class="btn btn-sm btn-outline-dark">Nota</a>
                                 @if($trx->bukti_bayar)
-                                    @php
-                                        $buktiUrl = \Illuminate\Support\Str::startsWith($trx->bukti_bayar, ['http://', 'https://'])
-                                            ? $trx->bukti_bayar
-                                            : asset('storage/' . ltrim($trx->bukti_bayar, '/'));
-                                    @endphp
-                                    <a href="{{ $buktiUrl }}" target="_blank" rel="noopener" class="btn btn-sm btn-outline-primary">Lihat Bukti</a>
+                                    <a href="{{ asset('storage/' . $trx->bukti_bayar) }}" target="_blank" class="btn btn-sm btn-outline-primary">Lihat Bukti</a>
                                 @endif
                             </div>
 
