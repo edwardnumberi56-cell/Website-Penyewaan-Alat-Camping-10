@@ -54,10 +54,10 @@
                 </thead>
                 <tbody>
                     <tr>
-                        <td>{{ $transaksi->alatCamping->nama_alat }}</td>
+                        <td>{{ $transaksi->alat->nama_alat }}</td>
                         <td>{{ $transaksi->tanggal_sewa }} s/d {{ $transaksi->tanggal_kembali }}</td>
                         <td class="text-center">{{ $transaksi->jumlah }} unit</td>
-                        <td class="text-end">Rp {{ number_format($transaksi->alatCamping->harga_per_hari, 0, ',', '.') }}</td>
+                        <td class="text-end">Rp {{ number_format($transaksi->alat->harga_per_hari, 0, ',', '.') }}</td>
                     </tr>
                 </tbody>
             </table>
