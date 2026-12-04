@@ -11,6 +11,7 @@ class Alat extends Model
     protected $fillable = [
         'nama_alat',
         'kategori',
+        'deskripsi',
         'harga_per_hari',
         'stok',
         'gambar',

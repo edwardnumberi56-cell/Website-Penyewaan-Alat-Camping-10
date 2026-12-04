@@ -11,6 +11,10 @@
     <div class="d-flex gap-2">
         <a href="{{ route('admin.alat.create') }}" class="btn btn-success btn-sm">+ Tambah Alat</a>
         <a href="{{ route('admin.transaksi.index') }}" class="btn btn-outline-success btn-sm">Lihat Semua Transaksi</a>
+        <a href="{{ route('admin.laporan.index') }}" class="btn btn-outline-primary btn-sm">Laporan Bulanan</a>
+        @if(auth()->user()->role === 'admin')
+            <a href="{{ route('admin.users.index') }}" class="btn btn-outline-dark btn-sm">Kelola Role</a>
+        @endif
     </div>
 </div>
 

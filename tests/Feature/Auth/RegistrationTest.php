@@ -14,6 +14,20 @@ class RegistrationTest extends TestCase
         $response = $this->get('/register');
 
         $response->assertStatus(200);
+        $response->assertSee('data-password-toggle="password"', false)
+            ->assertSee('data-password-toggle="password_confirmation"', false);
+    }
+
+    public function test_login_screen_has_password_visibility_toggle_without_demo_credentials(): void
+    {
+        $this->get('/login')
+            ->assertOk()
+            ->assertSee('data-password-toggle="password"', false)
+            ->assertDontSee('admin@gmail.com')
+            ->assertDontSee('petugas@gmail.com')
+            ->assertDontSee('penyewa@gmail.com')
+            ->assertDontSee('penyewa2@gmail.com')
+            ->assertDontSee('password123');
     }
 
     public function test_new_users_can_register(): void
@@ -25,7 +39,13 @@ class RegistrationTest extends TestCase
             'password_confirmation' => 'password',
         ]);
 
-        $this->assertAuthenticated();
-        $response->assertRedirect(route('dashboard', absolute: false));
+        $this->assertGuest();
+        $response->assertRedirect(route('login'));
+        $response->assertSessionHas('status', 'Registrasi berhasil. Silakan masuk menggunakan akun baru Anda.');
+
+        $this->assertDatabaseHas('users', [
+            'email' => 'test@example.com',
+            'role' => 'penyewa',
+        ]);
     }
 }

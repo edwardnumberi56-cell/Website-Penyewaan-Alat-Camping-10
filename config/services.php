@@ -35,4 +35,27 @@ return [
         ],
     ],
 
+    'camprent_payment' => [
+        'bank_name' => env('CAMPRENT_BANK_NAME'),
+        'bank_account_name' => env('CAMPRENT_BANK_ACCOUNT_NAME'),
+        'bank_account_number' => env('CAMPRENT_BANK_ACCOUNT_NUMBER'),
+        'qris_image_path' => env('CAMPRENT_QRIS_IMAGE_PATH'),
+        'bank_accounts' => json_decode((string) env('CAMPRENT_BANK_ACCOUNTS', '{}'), true) ?: (
+            env('CAMPRENT_BANK_ACCOUNT_NUMBER')
+                ? [
+                    (env('CAMPRENT_BANK_NAME') ?: 'Bank Tujuan') => [
+                        'account_name' => env('CAMPRENT_BANK_ACCOUNT_NAME', ''),
+                        'account_number' => env('CAMPRENT_BANK_ACCOUNT_NUMBER'),
+                    ],
+                ]
+                : []
+        ),
+    ],
+
+    'supabase_storage' => [
+        'url' => env('SUPABASE_URL'),
+        'key' => env('SUPABASE_KEY'),
+        'bucket' => env('SUPABASE_BUCKET', 'bukti-bayar'),
+    ],
+
 ];

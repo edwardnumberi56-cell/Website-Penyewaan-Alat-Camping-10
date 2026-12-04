@@ -73,9 +73,21 @@
                             <td>Denda Keterlambatan</td>
                             <td class="text-end">Rp {{ number_format($transaksi->denda, 0, ',', '.') }}</td>
                         </tr>
+                        <tr>
+                            <td>Biaya Kerusakan</td>
+                            <td class="text-end">Rp {{ number_format((float) $transaksi->biaya_kerusakan, 2, ',', '.') }}</td>
+                        </tr>
                         <tr class="border-top fw-bold fs-6">
                             <td>Total Akhir</td>
-                            <td class="text-end text-success">Rp {{ number_format($transaksi->total_harga + $transaksi->denda, 0, ',', '.') }}</td>
+                            <td class="text-end text-success">Rp {{ number_format((float) $transaksi->total_biaya, 2, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td>Sudah Dibayar</td>
+                            <td class="text-end">Rp {{ number_format((float) $transaksi->jumlah_dibayar, 2, ',', '.') }}</td>
+                        </tr>
+                        <tr>
+                            <td>Sisa Tagihan</td>
+                            <td class="text-end">Rp {{ number_format((float) $transaksi->sisa_tagihan, 2, ',', '.') }}</td>
                         </tr>
                     </table>
                 </div>

@@ -19,7 +19,7 @@
                     <a class="nav-link" href="{{ route('katalog.index') }}">Katalog Alat</a>
                 </li>
                 @auth
-                    @if(auth()->user()->role === 'user')
+                    @if(in_array(auth()->user()->role, ['user', 'penyewa'], true))
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('transaksi.riwayat') }}">Riwayat Sewa</a>
                         </li>
@@ -33,6 +33,14 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('admin.transaksi.index') }}">Kelola Transaksi</a>
                         </li>
+                        <li class="nav-item">
+                            <a class="nav-link" href="{{ route('admin.laporan.index') }}">Laporan Bulanan</a>
+                        </li>
+                        @if(auth()->user()->role === 'admin')
+                            <li class="nav-item">
+                                <a class="nav-link" href="{{ route('admin.users.index') }}">Kelola Role</a>
+                            </li>
+                        @endif
                     @endif
                 @endauth
             </ul>
