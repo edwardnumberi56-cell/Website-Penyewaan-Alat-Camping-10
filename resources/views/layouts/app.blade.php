@@ -12,6 +12,9 @@
     <link href="{{ asset('css/camprent.css') }}" rel="stylesheet">
 </head>
 <body class="app-shell d-flex flex-column min-vh-100">
+@auth
+    @php($displayRole = auth()->user()->role === 'user' ? 'penyewa' : auth()->user()->role)
+@endauth
 <nav class="navbar navbar-expand-xxl camprent-navbar sticky-top">
     <div class="container">
         <a class="navbar-brand camprent-brand" href="{{ route('katalog.index') }}" aria-label="CampRent, beranda">
@@ -40,12 +43,12 @@
                     <a class="nav-link" href="{{ route('katalog.index') }}#katalog">Katalog Alat</a>
                 </li>
                 @auth
-                    @if(auth()->user()->role === 'penyewa')
+                    @if($displayRole === 'penyewa')
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route('transaksi.riwayat') }}">Riwayat Sewa</a>
                         </li>
-                    @else
-                        @php($panelRoutePrefix = auth()->user()->role === 'petugas' ? 'petugas.' : 'admin.')
+                    @elseif(in_array($displayRole, ['admin', 'petugas'], true))
+                        @php($panelRoutePrefix = $displayRole === 'petugas' ? 'petugas.' : 'admin.')
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route($panelRoutePrefix . 'dashboard') }}">Dashboard</a>
                         </li>
@@ -58,7 +61,7 @@
                         <li class="nav-item">
                             <a class="nav-link" href="{{ route($panelRoutePrefix . 'laporan.index') }}">Laporan Bulanan</a>
                         </li>
-                        @if(auth()->user()->role === 'admin')
+                        @if($displayRole === 'admin')
                             <li class="nav-item">
                                 <a class="nav-link" href="{{ route('admin.users.index') }}">Kelola Role</a>
                             </li>
@@ -77,7 +80,7 @@
                         </span>
                         <span class="camprent-account__details">
                             <span class="camprent-account__name">{{ auth()->user()->name }}</span>
-                            <span class="camprent-account__role">{{ ucfirst(auth()->user()->role) }}</span>
+                            <span class="camprent-account__role">{{ ucfirst($displayRole) }}</span>
                         </span>
                     </div>
                     <form method="POST" action="{{ route('logout') }}">

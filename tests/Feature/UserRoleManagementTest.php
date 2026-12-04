@@ -155,4 +155,19 @@ class UserRoleManagementTest extends TestCase
             ->assertOk()
             ->assertDontSee('Kelola Role');
     }
+
+    public function test_legacy_user_sees_renter_navigation_and_label(): void
+    {
+        $legacyRenter = User::factory()->create(['role' => 'user']);
+
+        $this->actingAs($legacyRenter)
+            ->get(route('transaksi.riwayat'))
+            ->assertOk()
+            ->assertSee('Riwayat Sewa')
+            ->assertSee('camprent-account__role">Penyewa', false)
+            ->assertDontSee('Kelola Alat')
+            ->assertDontSee('Kelola Transaksi')
+            ->assertDontSee('Laporan Bulanan')
+            ->assertDontSee('camprent-account__role">User', false);
+    }
 }
