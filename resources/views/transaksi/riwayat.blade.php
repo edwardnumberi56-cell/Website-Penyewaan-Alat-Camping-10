@@ -50,7 +50,7 @@
                         <td class="small">{{ $trx->tanggal_sewa }} s/d {{ $trx->tanggal_kembali }}</td>
                         <td>{{ $trx->jumlah }}</td>
                         <td class="fw-bold text-success">Rp {{ number_format($trx->total_harga, 0, ',', '.') }}</td>
-                        <td>Rp {{ number_format($trx->denda, 0, ',', '.') }}</td>
+                        <td>Rp {{ number_format($trx->denda, 2, ',', '.') }}</td>
                         <td>
                             @php
                                 $statusBayarClass = [

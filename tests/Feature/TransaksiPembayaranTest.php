@@ -17,7 +17,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_booking_initializes_a_due_balance_and_ignores_customer_payment_fields(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $alat = Alat::create([
             'nama_alat' => 'Tenda',
             'kategori' => 'Tenda',
@@ -86,7 +86,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_submission_is_pending_until_staff_verifies_it(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'user_id' => $penyewa->id,
             'total_harga' => 1000,
@@ -128,7 +128,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_can_submit_a_formatted_amount_to_any_supported_bank_without_account_configuration(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'user_id' => $penyewa->id,
             'total_harga' => 50000,
@@ -154,7 +154,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_payment_page_lists_all_supported_banks_without_unconfigured_placeholders(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'user_id' => $penyewa->id,
             'total_harga' => 1000,
@@ -181,7 +181,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_payment_submission_rejects_non_image_proofs(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'user_id' => $penyewa->id,
             'total_harga' => 1000,
@@ -209,7 +209,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_can_record_a_shop_payment_plan_without_crediting_it_as_paid(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'user_id' => $penyewa->id,
             'total_harga' => 1000,
@@ -232,7 +232,7 @@ class TransaksiPembayaranTest extends TestCase
         $this->assertSame('1000.00', $transaksi->sisa_tagihan);
     }
 
-    public function test_legacy_penyewa_role_can_submit_their_own_payment(): void
+    public function test_penyewa_role_can_submit_their_own_payment(): void
     {
         $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
@@ -331,7 +331,7 @@ class TransaksiPembayaranTest extends TestCase
     {
         $admin = User::factory()->create(['role' => 'admin']);
         $petugas = User::factory()->create(['role' => 'petugas']);
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi();
 
         $this->assertTrue(Gate::forUser($admin)->allows('process', $transaksi));
@@ -342,7 +342,7 @@ class TransaksiPembayaranTest extends TestCase
     public function test_payment_cannot_exceed_the_balance_or_be_recorded_by_a_customer(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'total_harga' => 1000,
             'sisa_tagihan' => '1000.00',
@@ -380,7 +380,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_cannot_submit_payment_for_another_customers_transaction(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'total_harga' => 1000,
             'sisa_tagihan' => '1000.00',
@@ -399,7 +399,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_and_staff_cannot_submit_or_accept_more_than_the_balance(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $admin = User::factory()->create(['role' => 'admin']);
         $transaksi = $this->createTransaksi([
             'user_id' => $penyewa->id,
@@ -431,7 +431,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_cannot_open_another_customers_private_payment_proof(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi(['bukti_pembayaran' => 'transaksi/1/bukti.jpg']);
 
         $this->actingAs($penyewa)
@@ -441,7 +441,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_can_only_see_their_own_payment_details(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksiMilikPenyewa = $this->createTransaksi([
             'user_id' => $penyewa->id,
             'total_harga' => 1000,
@@ -471,7 +471,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_can_select_one_of_three_payment_methods_without_changing_payment_status(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $transaksi = $this->createTransaksi([
             'user_id' => $penyewa->id,
             'total_harga' => 1000,
@@ -520,7 +520,7 @@ class TransaksiPembayaranTest extends TestCase
 
     public function test_customer_payment_history_renders_without_a_blade_parse_error(): void
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
 
         $this->actingAs($penyewa)
             ->get(route('transaksi.riwayat'))
@@ -541,9 +541,12 @@ class TransaksiPembayaranTest extends TestCase
             ->get(route('admin.transaksi.index'))
             ->assertOk()
             ->assertSee('Status Bayar')
-            ->assertSee('belum bayar')
+            ->assertSee('Belum Bayar')
             ->assertSee('Total Piutang')
-            ->assertSee('1.000,00');
+            ->assertSee('1.000,00')
+            ->assertSee('class="rental-table-scroll"', false)
+            ->assertSee('Denda min. Rp1.000')
+            ->assertSee('min="1000"', false);
     }
 
     public function test_staff_payment_notes_are_escaped_in_the_payment_detail(): void
@@ -577,15 +580,32 @@ class TransaksiPembayaranTest extends TestCase
         $this->actingAs($petugas)
             ->patch(route('petugas.transaksi.status', $transaksi), [
                 'status' => 'Selesai',
-                'denda' => 150,
+                'denda' => 1000,
                 'biaya_kerusakan' => '200.50',
             ])
             ->assertRedirect();
 
         $transaksi->refresh();
-        $this->assertSame('350.50', $transaksi->sisa_tagihan);
+        $this->assertSame('1200.50', $transaksi->sisa_tagihan);
         $this->assertSame('dp', $transaksi->status_pembayaran);
         $this->assertSame($stokSebelumPengembalian + $transaksi->jumlah, $transaksi->alat->fresh()->stok);
+    }
+
+    public function test_late_fee_must_be_at_least_one_thousand_rupiah_when_provided(): void
+    {
+        $petugas = User::factory()->create(['role' => 'petugas']);
+        $transaksi = $this->createTransaksi(['status' => 'Sedang Disewa']);
+
+        $this->actingAs($petugas)
+            ->patch(route('petugas.transaksi.status', $transaksi), [
+                'status' => 'Sedang Disewa',
+                'denda' => 999,
+            ])
+            ->assertSessionHasErrors([
+                'denda' => 'Denda minimum adalah Rp 1.000,00.',
+            ]);
+
+        $this->assertSame(0, $transaksi->fresh()->denda);
     }
 
     public function test_pending_payment_must_be_resolved_before_transaction_cancellation(): void
@@ -612,7 +632,7 @@ class TransaksiPembayaranTest extends TestCase
 
     private function createTransaksi(array $attributes = []): Transaksi
     {
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $alat = Alat::create([
             'nama_alat' => 'Tenda',
             'kategori' => 'Tenda',

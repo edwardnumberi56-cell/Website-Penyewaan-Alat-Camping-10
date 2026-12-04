@@ -3,54 +3,86 @@
 @section('title', 'Tambah Alat Camping')
 
 @section('content')
-<a href="{{ route('admin.alat.index') }}" class="btn btn-link text-decoration-none ps-0 mb-3">&larr; Kembali ke Daftar Alat</a>
+@php
+    $routePrefix = auth()->user()->role === 'petugas' ? 'petugas.alat.' : 'admin.alat.';
+@endphp
+<section class="inventory-page inventory-form-page">
+    <header class="inventory-header inventory-header--form">
+        <div>
+            <span class="inventory-eyebrow">Inventaris CampRent</span>
+            <h1>Tambah Alat Camping</h1>
+            <p>Lengkapi informasi perlengkapan baru untuk katalog penyewaan.</p>
+        </div>
+        <a href="{{ route($routePrefix.'index') }}" class="btn btn-light inventory-back-action">Batal</a>
+    </header>
 
-<div class="card shadow-sm" style="max-width: 720px;">
-    <div class="card-body p-4">
-        <h4 class="fw-bold mb-3">Tambah Alat Camping Baru</h4>
-
-        <form method="POST" action="{{ route('admin.alat.store') }}" enctype="multipart/form-data">
+    <div class="inventory-form-card">
+        <form method="POST" action="{{ route($routePrefix.'store') }}" enctype="multipart/form-data">
             @csrf
-
-            <div class="mb-3">
-                <label class="form-label">Nama Alat</label>
-                <input type="text" name="nama_alat" value="{{ old('nama_alat') }}" class="form-control" required>
-            </div>
-
-            <div class="row">
-                <div class="col-md-6 mb-3">
-                    <label class="form-label">Kategori</label>
-                    <select name="kategori" class="form-select" required>
-                        <option value="">-- Pilih Kategori --</option>
+            <div class="inventory-form-grid">
+                <div class="inventory-form-field inventory-form-field--wide">
+                    <label for="nama_alat">Nama Alat</label>
+                    <input id="nama_alat" type="text" name="nama_alat" value="{{ old('nama_alat') }}" class="form-control" required>
+                    @error('nama_alat') <span class="inventory-field-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="inventory-form-field">
+                    <label for="kategori">Kategori</label>
+                    <select id="kategori" name="kategori" class="form-select" required>
+                        <option value="">Pilih kategori</option>
                         @foreach(['Tenda', 'Tas & Carrier', 'Alat Masak', 'Penerangan', 'Sleeping Gear'] as $kat)
                             <option value="{{ $kat }}" @selected(old('kategori') === $kat)>{{ $kat }}</option>
                         @endforeach
                     </select>
+                    @error('kategori') <span class="inventory-field-error">{{ $message }}</span> @enderror
                 </div>
-
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Harga / Hari (Rp)</label>
-                    <input type="number" name="harga_per_hari" value="{{ old('harga_per_hari') }}" min="1000" class="form-control" required>
+                <div class="inventory-form-field">
+                    <label for="harga_per_hari">Harga Sewa per Hari</label>
+                    <div class="inventory-money-input">
+                        <span>Rp</span>
+                        <input id="harga_per_hari" type="number" name="harga_per_hari" value="{{ old('harga_per_hari') }}" min="1000" class="form-control" required>
+                    </div>
+                    @error('harga_per_hari') <span class="inventory-field-error">{{ $message }}</span> @enderror
                 </div>
-
-                <div class="col-md-3 mb-3">
-                    <label class="form-label">Stok</label>
-                    <input type="number" name="stok" value="{{ old('stok', 1) }}" min="0" class="form-control" required>
+                <div class="inventory-form-field">
+                    <label for="stok">Jumlah Stok</label>
+                    <input id="stok" type="number" name="stok" value="{{ old('stok', 1) }}" min="0" class="form-control" required>
+                    @error('stok') <span class="inventory-field-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="inventory-form-field inventory-form-field--wide">
+                    <label for="deskripsi">Deskripsi</label>
+                    <textarea id="deskripsi" name="deskripsi" rows="4" class="form-control">{{ old('deskripsi') }}</textarea>
+                    @error('deskripsi') <span class="inventory-field-error">{{ $message }}</span> @enderror
+                </div>
+                <div class="inventory-form-field inventory-form-field--wide">
+                    <label for="gambar">Foto Alat</label>
+                    <input id="gambar" type="file" name="gambar" accept="image/*" class="form-control" data-image-input>
+                    <span class="inventory-field-hint">Format gambar, maksimal 4 MB.</span>
+                    @error('gambar') <span class="inventory-field-error">{{ $message }}</span> @enderror
+                    <div class="inventory-image-preview" data-image-preview-wrap hidden>
+                        <img src="" alt="Pratinjau gambar alat" data-image-preview>
+                    </div>
                 </div>
             </div>
-
-            <div class="mb-3">
-                <label class="form-label">Deskripsi</label>
-                <textarea name="deskripsi" rows="3" class="form-control">{{ old('deskripsi') }}</textarea>
+            <div class="inventory-form-actions">
+                <a href="{{ route($routePrefix.'index') }}" class="btn btn-light">Batal</a>
+                <button type="submit" class="btn btn-success">Simpan Alat</button>
             </div>
-
-            <div class="mb-4">
-                <label class="form-label">Foto Alat (JPG, PNG, WEBP - maks. 2MB)</label>
-                <input type="file" name="gambar" accept="image/*" class="form-control">
-            </div>
-
-            <button type="submit" class="btn btn-success">Simpan Alat</button>
         </form>
     </div>
-</div>
+</section>
 @endsection
+
+@push('scripts')
+<script>
+    document.querySelector('[data-image-input]')?.addEventListener('change', (event) => {
+        const file = event.target.files?.[0];
+        if (!file) {
+            return;
+        }
+
+        const preview = document.querySelector('[data-image-preview]');
+        preview.src = URL.createObjectURL(file);
+        document.querySelector('[data-image-preview-wrap]').hidden = false;
+    });
+</script>
+@endpush

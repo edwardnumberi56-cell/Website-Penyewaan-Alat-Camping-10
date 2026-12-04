@@ -15,7 +15,7 @@ class LaporanBulananTest extends TestCase
     public function test_admin_can_filter_monthly_report_and_download_pdf_and_word(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
         $alat = Alat::create([
             'nama_alat' => 'Tenda',
             'kategori' => 'Tenda',
@@ -47,8 +47,8 @@ class LaporanBulananTest extends TestCase
         $this->actingAs($admin)
             ->get(route('admin.laporan.index', ['bulan' => '2026-11']))
             ->assertOk()
-            ->assertSee('2026-11-15')
-            ->assertDontSee('2026-10-15')
+            ->assertSee('15 Nov 2026')
+            ->assertDontSee('15 Oct 2026')
             ->assertSee('105.000');
 
         $pdf = $this->get(route('admin.laporan.pdf', ['bulan' => '2026-11']));
@@ -62,14 +62,14 @@ class LaporanBulananTest extends TestCase
             ->assertHeader('content-type', 'application/msword; charset=UTF-8')
             ->assertHeader('content-disposition', 'attachment; filename="laporan-sewa-2026-11.doc"')
             ->assertSee('Laporan Penyewaan Alat Camping')
-            ->assertSee('2026-11-15')
-            ->assertDontSee('2026-10-15');
+            ->assertSee('15 Nov 2026')
+            ->assertDontSee('15 Oct 2026');
     }
 
     public function test_petugas_can_view_monthly_report_and_regular_users_cannot(): void
     {
         $petugas = User::factory()->create(['role' => 'petugas']);
-        $penyewa = User::factory()->create(['role' => 'user']);
+        $penyewa = User::factory()->create(['role' => 'penyewa']);
 
         $this->actingAs($petugas)
             ->get(route('petugas.laporan.index', ['bulan' => '2026-11']))

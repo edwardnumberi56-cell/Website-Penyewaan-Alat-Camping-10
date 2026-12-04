@@ -9,7 +9,7 @@ class TransaksiPolicy
 {
     public function pay(User $user, Transaksi $transaksi): bool
     {
-        return in_array($user->role, ['user', 'penyewa'], true)
+        return $user->role === 'penyewa'
             && $transaksi->user_id === $user->id;
     }
 

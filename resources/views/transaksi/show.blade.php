@@ -102,7 +102,7 @@
                             </tr>
                             <tr>
                                 <th>Denda Keterlambatan</th>
-                                <td class="text-end">Rp {{ number_format($transaksi->denda, 0, ',', '.') }}</td>
+                                <td class="text-end">Rp {{ number_format($transaksi->denda, 2, ',', '.') }}</td>
                             </tr>
                             <tr>
                                 <th>Biaya Kerusakan</th>

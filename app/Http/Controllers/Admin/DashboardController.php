@@ -13,7 +13,7 @@ class DashboardController extends Controller
     {
         $totalAlat = Alat::count();
         $totalStok = Alat::sum('stok');
-        $totalPenyewa = User::whereIn('role', ['user', 'penyewa'])->count();
+        $totalPenyewa = User::where('role', 'penyewa')->count();
         $perluVerifikasi = Transaksi::where('status', 'Menunggu Verifikasi')->count();
         $sedangDisewa = Transaksi::where('status', 'Sedang Disewa')->count();
         $totalPendapatan = Transaksi::whereIn('status', ['Sedang Disewa', 'Selesai'])

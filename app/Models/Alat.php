@@ -6,6 +6,8 @@ use Illuminate\Database\Eloquent\Model;
 
 class Alat extends Model
 {
+    public const LOW_STOCK_THRESHOLD = 3;
+
     protected $table = 'alats';
 
     protected $fillable = [

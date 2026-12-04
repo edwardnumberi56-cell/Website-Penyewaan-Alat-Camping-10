@@ -34,7 +34,8 @@
 
                 @auth
                     @if($alat->stok > 0)
-                        <form method="POST" action="{{ route('transaksi.store', $alat) }}" id="formSewa">
+                        <form method="POST" action="{{ route('transaksi.store', $alat) }}" id="formSewa"
+                              data-harga-per-hari="{{ $alat->harga_per_hari }}">
                             @csrf
                             <div class="mb-3">
                                 <label class="form-label">Tanggal Sewa</label>
@@ -86,7 +87,8 @@
 @push('scripts')
 <script>
 document.addEventListener('DOMContentLoaded', function () {
-    const hargaPerHari = {{ $alat->harga_per_hari }};
+    const formSewa = document.getElementById('formSewa');
+    const hargaPerHari = Number(formSewa ? formSewa.dataset.hargaPerHari : 0);
     const tglSewaInput = document.getElementById('tanggal_sewa');
     const tglKembaliInput = document.getElementById('tanggal_kembali');
     const jumlahInput = document.getElementById('jumlah');

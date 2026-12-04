@@ -13,7 +13,7 @@ class UserRoleManagementTest extends TestCase
     public function test_admin_can_change_another_users_role(): void
     {
         $admin = User::factory()->create(['role' => 'admin']);
-        $user = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create(['role' => 'penyewa']);
 
         $this->actingAs($admin)
             ->get(route('admin.users.index'))
@@ -37,8 +37,8 @@ class UserRoleManagementTest extends TestCase
     public function test_only_admin_can_access_role_management(): void
     {
         $petugas = User::factory()->create(['role' => 'petugas']);
-        $user = User::factory()->create(['role' => 'user']);
-        $target = User::factory()->create(['role' => 'user']);
+        $user = User::factory()->create(['role' => 'penyewa']);
+        $target = User::factory()->create(['role' => 'penyewa']);
 
         $this->actingAs($petugas)
             ->get(route('admin.users.index'))
@@ -56,7 +56,7 @@ class UserRoleManagementTest extends TestCase
             'role' => 'petugas',
         ])->assertForbidden();
 
-        $this->assertSame('user', $target->fresh()->role);
+        $this->assertSame('penyewa', $target->fresh()->role);
     }
 
     public function test_admin_cannot_change_their_own_role(): void
@@ -65,11 +65,35 @@ class UserRoleManagementTest extends TestCase
 
         $this->actingAs($admin)
             ->patch(route('admin.users.update-role', $admin), [
-                'role' => 'user',
+                'role' => 'penyewa',
             ])
             ->assertForbidden();
 
         $this->assertSame('admin', $admin->fresh()->role);
+    }
+
+    public function test_role_page_filters_users_and_shows_only_three_database_role_totals(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        User::factory()->create(['name' => 'Rina Anwar', 'role' => 'penyewa']);
+        User::factory()->create(['name' => 'Rina Putri', 'role' => 'penyewa']);
+        User::factory()->create(['name' => 'Dina Petugas', 'role' => 'petugas']);
+
+        $this->actingAs($admin)
+            ->get(route('admin.users.index', ['search' => 'Anwar', 'role' => 'penyewa']))
+            ->assertOk()
+            ->assertSee('Rina Anwar')
+            ->assertDontSee('Rina Putri')
+            ->assertDontSee('Dina Petugas')
+            ->assertSee('Total Pengguna')
+            ->assertSee('Total Admin')
+            ->assertSee('Total Petugas')
+            ->assertSee('Total Penyewa')
+            ->assertSee('value="admin"', false)
+            ->assertSee('value="petugas"', false)
+            ->assertSee('value="penyewa"', false)
+            ->assertDontSee('value="user"', false)
+            ->assertDontSee('User (kompatibilitas lama');
     }
 
     public function test_registration_and_profile_updates_cannot_assign_roles(): void

@@ -7,15 +7,42 @@ use App\Http\Requests\UpdateUserRoleRequest;
 use App\Models\User;
 use Illuminate\Contracts\View\View;
 use Illuminate\Http\RedirectResponse;
+use Illuminate\Http\Request;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class UserRoleController extends Controller
 {
-    public function index(): View
+    public function index(Request $request): View
     {
+        $filters = $request->validate([
+            'search' => ['nullable', 'string', 'max:120'],
+            'role' => ['nullable', Rule::in(User::ROLES)],
+        ]);
+        $query = User::query();
+
+        if (! empty($filters['search'])) {
+            $search = '%'.$filters['search'].'%';
+            $query->where(fn ($userQuery) => $userQuery
+                ->where('name', 'like', $search)
+                ->orWhere('email', 'like', $search));
+        }
+
+        if (! empty($filters['role'])) {
+            $query->where('role', $filters['role']);
+        }
+
+        $roleCounts = User::query()
+            ->selectRaw('role, COUNT(*) as total')
+            ->groupBy('role')
+            ->pluck('total', 'role');
+
         return view('admin.users.index', [
-            'users' => User::query()->orderBy('name')->paginate(20),
+            'users' => $query->orderBy('name')->paginate(20)->withQueryString(),
+            'filters' => $filters,
+            'totalUsers' => User::count(),
+            'roleCounts' => $roleCounts,
         ]);
     }
 

@@ -17,6 +17,7 @@ use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Http;
 use Illuminate\Support\Str;
+use Illuminate\Validation\Rule;
 use Illuminate\Validation\ValidationException;
 
 class TransaksiController extends Controller
@@ -317,9 +318,55 @@ class TransaksiController extends Controller
         return back()->with('success', 'Pembayaran berhasil diverifikasi atau dicatat.');
     }
 
-    public function adminIndex(): View
+    public function adminIndex(Request $request): View
     {
-        $transaksis = Transaksi::with(['user', 'alat'])->latest()->get();
+        $statusOptions = Transaksi::query()
+            ->whereNotNull('status')
+            ->distinct()
+            ->orderBy('status')
+            ->pluck('status');
+        $paymentStatusOptions = Transaksi::query()
+            ->whereNotNull('status_pembayaran')
+            ->distinct()
+            ->orderBy('status_pembayaran')
+            ->pluck('status_pembayaran');
+        $filters = $request->validate([
+            'penyewa' => ['nullable', 'string', 'max:120'],
+            'alat' => ['nullable', 'string', 'max:120'],
+            'status' => ['nullable', Rule::in($statusOptions->all())],
+            'status_pembayaran' => ['nullable', Rule::in($paymentStatusOptions->all())],
+            'dari' => ['nullable', 'date'],
+            'sampai' => ['nullable', 'date', 'after_or_equal:dari'],
+        ]);
+        $query = Transaksi::with(['user', 'alat'])->latest();
+
+        if (! empty($filters['penyewa'])) {
+            $query->whereHas('user', fn ($userQuery) => $userQuery
+                ->where('name', 'like', '%'.$filters['penyewa'].'%'));
+        }
+
+        if (! empty($filters['alat'])) {
+            $query->whereHas('alat', fn ($alatQuery) => $alatQuery
+                ->where('nama_alat', 'like', '%'.$filters['alat'].'%'));
+        }
+
+        if (! empty($filters['status'])) {
+            $query->where('status', $filters['status']);
+        }
+
+        if (! empty($filters['status_pembayaran'])) {
+            $query->where('status_pembayaran', $filters['status_pembayaran']);
+        }
+
+        if (! empty($filters['sampai'])) {
+            $query->whereDate('tanggal_sewa', '<=', $filters['sampai']);
+        }
+
+        if (! empty($filters['dari'])) {
+            $query->whereDate('tanggal_kembali', '>=', $filters['dari']);
+        }
+
+        $transaksis = $query->paginate(15)->withQueryString();
         $ringkasanPembayaran = Transaksi::query()
             ->selectRaw(
                 'COALESCE(SUM(jumlah_dibayar), 0) as total_uang_masuk, COALESCE(SUM(sisa_tagihan), 0) as total_piutang'
@@ -330,6 +377,9 @@ class TransaksiController extends Controller
             'transaksis' => $transaksis,
             'totalUangMasuk' => $ringkasanPembayaran->total_uang_masuk,
             'totalPiutang' => $ringkasanPembayaran->total_piutang,
+            'statusOptions' => $statusOptions,
+            'paymentStatusOptions' => $paymentStatusOptions,
+            'filters' => $filters,
         ]);
     }
 
@@ -337,8 +387,10 @@ class TransaksiController extends Controller
     {
         $validated = $request->validate([
             'status' => 'required|in:Sedang Disewa,Selesai,Dibatalkan',
-            'denda' => 'nullable|integer|min:0',
+            'denda' => 'nullable|integer|min:1000',
             'biaya_kerusakan' => ['nullable', 'numeric', 'min:0', 'decimal:0,2', 'regex:/^\d+(?:\.\d{1,2})?$/D'],
+        ], [
+            'denda.min' => 'Denda minimum adalah Rp 1.000,00.',
         ]);
 
         DB::transaction(function () use ($validated, $transaksi) {

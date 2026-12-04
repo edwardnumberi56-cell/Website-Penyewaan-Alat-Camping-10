@@ -28,3 +28,27 @@ document.addEventListener('click', (event) => {
     button.querySelector('[data-eye-open]').hidden = showPassword;
     button.querySelector('[data-eye-closed]').hidden = !showPassword;
 });
+
+document.addEventListener('submit', (event) => {
+    const form = event.target;
+    if (!(form instanceof HTMLFormElement) || !form.matches('[data-login-form]')) {
+        return;
+    }
+
+    const button = form.querySelector('[data-login-submit]');
+    if (!(button instanceof HTMLButtonElement)) {
+        return;
+    }
+
+    button.disabled = true;
+    button.setAttribute('aria-busy', 'true');
+    const spinner = button.querySelector('[data-login-spinner]');
+    const label = button.querySelector('[data-login-label]');
+    if (spinner instanceof SVGElement) {
+        spinner.hidden = false;
+    }
+
+    if (label instanceof HTMLElement) {
+        label.textContent = 'Memeriksa...';
+    }
+});
