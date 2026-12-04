@@ -96,6 +96,26 @@ class UserRoleManagementTest extends TestCase
             ->assertDontSee('User (kompatibilitas lama');
     }
 
+    public function test_legacy_user_role_is_displayed_filtered_and_counted_as_renter(): void
+    {
+        $admin = User::factory()->create(['role' => 'admin']);
+        $legacyRenter = User::factory()->create([
+            'name' => 'Legacy Renter',
+            'role' => 'user',
+        ]);
+
+        $response = $this->actingAs($admin)
+            ->get(route('admin.users.index', ['role' => 'penyewa']));
+
+        $response->assertOk()
+            ->assertSee($legacyRenter->name)
+            ->assertSee('role-badge--renter">Penyewa', false)
+            ->assertSee('value="penyewa" selected', false)
+            ->assertDontSee('value="user"', false)
+            ->assertViewHas('roleCounts', fn ($roleCounts): bool => (int) $roleCounts['penyewa'] === 1
+                && ! $roleCounts->has('user'));
+    }
+
     public function test_registration_and_profile_updates_cannot_assign_roles(): void
     {
         $this->post(route('register'), [

@@ -93,11 +93,16 @@
                 </thead>
                 <tbody>
                     @forelse($users as $user)
+                        @php
+                            $displayRole = in_array($user->role, \App\Models\User::ROLES, true)
+                                ? $user->role
+                                : 'penyewa';
+                        @endphp
                         <tr>
                             <td class="text-muted">{{ $users->firstItem() + $loop->index }}</td>
                             <td class="roles-user-name">{{ $user->name }}</td>
                             <td class="roles-user-email">{{ $user->email }}</td>
-                            <td><span class="role-badge {{ $roleBadgeClasses[$user->role] }}">{{ $roleLabels[$user->role] }}</span></td>
+                            <td><span class="role-badge {{ $roleBadgeClasses[$displayRole] }}">{{ $roleLabels[$displayRole] }}</span></td>
                             <td>
                                 @if(!$user->is(auth()->user()))
                                     <form id="role-form-{{ $user->id }}" method="POST" action="{{ route('admin.users.update-role', $user) }}" class="roles-change-form">
@@ -106,7 +111,7 @@
                                         <label class="visually-hidden" for="role-select-{{ $user->id }}">Pilih role untuk {{ $user->name }}</label>
                                         <select id="role-select-{{ $user->id }}" name="role" class="form-select" required>
                                             @foreach(\App\Models\User::ROLES as $role)
-                                                <option value="{{ $role }}" @selected($user->role === $role)>{{ $roleLabels[$role] }}</option>
+                                                <option value="{{ $role }}" @selected($displayRole === $role)>{{ $roleLabels[$role] }}</option>
                                             @endforeach
                                         </select>
                                     </form>

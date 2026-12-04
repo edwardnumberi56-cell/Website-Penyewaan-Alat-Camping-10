@@ -30,13 +30,21 @@ class UserRoleController extends Controller
         }
 
         if (! empty($filters['role'])) {
-            $query->where('role', $filters['role']);
+            if ($filters['role'] === 'penyewa') {
+                $query->whereIn('role', ['penyewa', 'user']);
+            } else {
+                $query->where('role', $filters['role']);
+            }
         }
 
         $roleCounts = User::query()
             ->selectRaw('role, COUNT(*) as total')
             ->groupBy('role')
             ->pluck('total', 'role');
+        if ($roleCounts->has('user')) {
+            $roleCounts->put('penyewa', $roleCounts->get('penyewa', 0) + $roleCounts->get('user'));
+            $roleCounts->forget('user');
+        }
 
         return view('admin.users.index', [
             'users' => $query->orderBy('name')->paginate(20)->withQueryString(),
