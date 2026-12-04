@@ -39,4 +39,10 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
     Route::patch('/transaksi/{transaksi}/status', [TransaksiController::class, 'updateStatus'])->name('transaksi.status');
 });
 
+// Tambahan Route Khusus Petugas
+Route::middleware(['auth', 'petugas'])->prefix('petugas')->name('petugas.')->group(function () {
+    Route::get('/transaksi', [TransaksiController::class, 'adminIndex'])->name('transaksi.index');
+    Route::patch('/transaksi/{transaksi}/status', [TransaksiController::class, 'updateStatus'])->name('transaksi.status');
+});
+
 require __DIR__.'/auth.php';
