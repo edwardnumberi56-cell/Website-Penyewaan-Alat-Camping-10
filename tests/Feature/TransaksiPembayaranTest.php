@@ -251,6 +251,39 @@ class TransaksiPembayaranTest extends TestCase
         $this->assertSame('500.00', $transaksi->fresh()->nominal_diajukan);
     }
 
+    public function test_legacy_user_role_can_submit_payment_only_for_their_own_transaction(): void
+    {
+        $legacyRenter = User::factory()->create(['role' => 'user']);
+        $transaksiMilikLegacyRenter = $this->createTransaksi([
+            'user_id' => $legacyRenter->id,
+            'total_harga' => 1000,
+            'sisa_tagihan' => '1000.00',
+        ]);
+        $transaksiMilikOrangLain = $this->createTransaksi([
+            'total_harga' => 1000,
+            'sisa_tagihan' => '1000.00',
+        ]);
+
+        $this->actingAs($legacyRenter)
+            ->post(route('transaksi.payment-method', $transaksiMilikLegacyRenter), [
+                'metode_pembayaran' => 'qris',
+            ])
+            ->assertRedirect(route('transaksi.show', $transaksiMilikLegacyRenter));
+
+        $this->post(route('transaksi.pay', $transaksiMilikLegacyRenter), [
+            'metode_pembayaran' => 'bayar_di_toko',
+            'nominal_bayar' => '500',
+        ])->assertRedirect(route('transaksi.show', $transaksiMilikLegacyRenter));
+
+        $this->post(route('transaksi.pay', $transaksiMilikOrangLain), [
+            'metode_pembayaran' => 'bayar_di_toko',
+            'nominal_bayar' => '500',
+        ])->assertForbidden();
+
+        $this->assertSame('500.00', $transaksiMilikLegacyRenter->fresh()->nominal_diajukan);
+        $this->assertSame('0.00', $transaksiMilikOrangLain->fresh()->nominal_diajukan);
+    }
+
     public function test_staff_can_approve_a_partial_customer_payment(): void
     {
         $petugas = User::factory()->create(['role' => 'petugas']);

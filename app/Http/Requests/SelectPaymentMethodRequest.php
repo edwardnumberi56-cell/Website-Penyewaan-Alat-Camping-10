@@ -11,9 +11,8 @@ class SelectPaymentMethodRequest extends FormRequest
     {
         $transaksi = $this->route('transaksi');
 
-        return $this->user()?->role === 'penyewa'
-            && $transaksi instanceof Transaksi
-            && $transaksi->user_id === $this->user()->id;
+        return $transaksi instanceof Transaksi
+            && ($this->user()?->can('pay', $transaksi) ?? false);
     }
 
     public function rules(): array
