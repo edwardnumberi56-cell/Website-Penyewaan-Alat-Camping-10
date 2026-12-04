@@ -14,7 +14,7 @@ Route::get('/alat/{alat}', [KatalogController::class, 'show'])->name('katalog.sh
 
 // Redirect dashboard bawaan Breeze sesuai role
 Route::get('/dashboard', function () {
-    return Auth::user()->role === 'admin'
+    return in_array(Auth::user()->role, ['admin', 'petugas'], true)
         ? redirect()->route('admin.dashboard')
         : redirect()->route('transaksi.riwayat');
 })->middleware(['auth', 'verified'])->name('dashboard');
@@ -41,6 +41,8 @@ Route::middleware(['auth', 'admin'])->prefix('admin')->name('admin.')->group(fun
 
 // Tambahan Route Khusus Petugas
 Route::middleware(['auth', 'petugas'])->prefix('petugas')->name('petugas.')->group(function () {
+    Route::get('/dashboard', [DashboardController::class, 'index'])->name('dashboard');
+    Route::resource('alat', AlatController::class);
     Route::get('/transaksi', [TransaksiController::class, 'adminIndex'])->name('transaksi.index');
     Route::patch('/transaksi/{transaksi}/status', [TransaksiController::class, 'updateStatus'])->name('transaksi.status');
 });
